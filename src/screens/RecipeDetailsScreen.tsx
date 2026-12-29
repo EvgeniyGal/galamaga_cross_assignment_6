@@ -1,4 +1,5 @@
 import React, {useEffect, useMemo, useState} from 'react';
+import {useDispatch} from 'react-redux';
 import {
   ActivityIndicator,
   Image,
@@ -21,17 +22,26 @@ import {radii, spacing} from '../theme/spacing';
 import {typography} from '../theme/typography';
 import {Recipe} from '../types/models';
 import {RecipeDetailsParams} from '../types/navigation';
+import {addItem} from '../store/cartSlice';
 import {mapApiRecipe, rememberRecipes} from '../utils/recipes';
 
 type DetailsRoute = RouteProp<{RecipeDetails: RecipeDetailsParams | undefined}, 'RecipeDetails'>;
 
 const DEFAULT_PORTIONS = 2;
 const STEP_INDEX_SIZE = 24;
+/** Орієнтовна ціна інгредієнта: DummyJSON не віддає вартість продуктів. */
+const DEFAULT_INGREDIENT_PRICE = 35;
+const INGREDIENT_PACK_AMOUNT = '1 уп.';
+
+function ingredientCartId(name: string) {
+  return `ing-${name.toLowerCase().replace(/\s+/g, '-')}`;
+}
 
 export function RecipeDetailsScreen() {
   const navigation = useNavigation();
   const route = useRoute<DetailsRoute>();
   const {colors} = useTheme();
+  const dispatch = useDispatch();
   const recipeId = route.params?.recipeId;
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [loading, setLoading] = useState(Boolean(recipeId));
@@ -171,7 +181,20 @@ export function RecipeDetailsScreen() {
         <View style={[styles.footer, {backgroundColor: colors.background}]}>
           <PrimaryButton
             title="Оформити список покупок"
-            onPress={() => navigateToCart(navigation, {recipeId: recipe.id, portions})}
+            onPress={() => {
+              // Кладемо інгредієнти рецепта в Redux-кошик, потім відкриваємо вкладку.
+              ingredients.forEach(name => {
+                dispatch(
+                  addItem({
+                    id: ingredientCartId(name),
+                    name,
+                    amount: INGREDIENT_PACK_AMOUNT,
+                    price: DEFAULT_INGREDIENT_PRICE,
+                  }),
+                );
+              });
+              navigateToCart(navigation, {recipeId: recipe.id, portions});
+            }}
           />
           <PrimaryButton
             title="Назад"
