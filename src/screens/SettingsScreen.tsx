@@ -1,21 +1,54 @@
-import React, {useState} from 'react';
+import React, {useContext, useState} from 'react';
 import {StyleSheet, Switch, Text, View} from 'react-native';
 import {Screen} from '../components/Screen';
-import {colors} from '../theme/colors';
+import {ThemeContext} from '../context/ThemeContext';
+import {THEME_DARK} from '../theme/colors';
 import {radii, spacing} from '../theme/spacing';
 import {typography} from '../theme/typography';
 
 export function SettingsScreen() {
   const [notifications, setNotifications] = useState(true);
   const [lowCalorie, setLowCalorie] = useState(false);
+  const themeContext = useContext(ThemeContext);
+
+  if (!themeContext) {
+    return null;
+  }
+
+  const {theme, colors, toggleTheme} = themeContext;
+  const isDark = theme === THEME_DARK;
 
   return (
     <Screen>
       <View style={styles.wrap}>
-        <View style={styles.row}>
+        <View
+          style={[
+            styles.row,
+            {backgroundColor: colors.surface, borderColor: colors.border},
+          ]}>
           <View style={styles.copy}>
-            <Text style={styles.title}>Сповіщення</Text>
-            <Text style={styles.meta}>Нагадування про збережені рецепти</Text>
+            <Text style={[styles.title, {color: colors.text}]}>Темна тема</Text>
+            <Text style={[styles.meta, {color: colors.textMuted}]}>
+              Змінює фон екрана, картки й колір тексту
+            </Text>
+          </View>
+          <Switch
+            value={isDark}
+            onValueChange={toggleTheme}
+            trackColor={{true: colors.primarySoft, false: colors.border}}
+            thumbColor={isDark ? colors.primary : colors.surface}
+          />
+        </View>
+        <View
+          style={[
+            styles.row,
+            {backgroundColor: colors.surface, borderColor: colors.border},
+          ]}>
+          <View style={styles.copy}>
+            <Text style={[styles.title, {color: colors.text}]}>Сповіщення</Text>
+            <Text style={[styles.meta, {color: colors.textMuted}]}>
+              Нагадування про збережені рецепти
+            </Text>
           </View>
           <Switch
             value={notifications}
@@ -24,10 +57,18 @@ export function SettingsScreen() {
             thumbColor={notifications ? colors.primary : colors.surface}
           />
         </View>
-        <View style={styles.row}>
+        <View
+          style={[
+            styles.row,
+            {backgroundColor: colors.surface, borderColor: colors.border},
+          ]}>
           <View style={styles.copy}>
-            <Text style={styles.title}>Ціль до 400 ккал</Text>
-            <Text style={styles.meta}>Показувати легші рецепти першими</Text>
+            <Text style={[styles.title, {color: colors.text}]}>
+              Ціль до 400 ккал
+            </Text>
+            <Text style={[styles.meta, {color: colors.textMuted}]}>
+              Показувати легші рецепти першими
+            </Text>
           </View>
           <Switch
             value={lowCalorie}
@@ -47,11 +88,9 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   row: {
-    backgroundColor: colors.surface,
     borderRadius: radii.lg,
     padding: spacing.lg,
     borderWidth: 1,
-    borderColor: colors.border,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
@@ -62,10 +101,8 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.bodyMedium,
-    color: colors.text,
   },
   meta: {
     ...typography.caption,
-    color: colors.textMuted,
   },
 });

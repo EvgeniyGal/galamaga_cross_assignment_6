@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useContext, useEffect, useMemo, useState} from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -17,9 +17,10 @@ import {RecipeCard} from '../components/RecipeCard';
 import {Screen} from '../components/Screen';
 import {SearchField} from '../components/SearchField';
 import {SCREENS} from '../constants/screens';
+import {ThemeContext} from '../context/ThemeContext';
 import {homeCategories} from '../data/mock';
 import {navigateToAiTab, navigateToSearchTab} from '../navigation/navigate';
-import {colors} from '../theme/colors';
+import {colors as fallbackColors} from '../theme/colors';
 import {spacing} from '../theme/spacing';
 import {typography} from '../theme/typography';
 import {Recipe} from '../types/models';
@@ -34,6 +35,8 @@ export function HomeScreen() {
   const navigation = useNavigation<HomeNav>();
   const route = useRoute<HomeRoute>();
   const {width, height} = useWindowDimensions();
+  const themeContext = useContext(ThemeContext);
+  const colors = themeContext?.colors ?? fallbackColors;
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(route.params?.category ?? 'all');
   const [recipes, setRecipes] = useState<Recipe[]>([]);
@@ -104,7 +107,9 @@ export function HomeScreen() {
       <Screen>
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.statusText}>Завантаження рецептів...</Text>
+          <Text style={[styles.statusText, {color: colors.textMuted}]}>
+            Завантаження рецептів...
+          </Text>
         </View>
       </Screen>
     );
@@ -114,8 +119,12 @@ export function HomeScreen() {
     return (
       <Screen>
         <View style={styles.center}>
-          <Text style={styles.errorTitle}>Немає з'єднання</Text>
-          <Text style={styles.statusText}>{error}</Text>
+          <Text style={[styles.errorTitle, {color: colors.text}]}>
+            Немає з'єднання
+          </Text>
+          <Text style={[styles.statusText, {color: colors.textMuted}]}>
+            {error}
+          </Text>
         </View>
       </Screen>
     );
@@ -132,8 +141,12 @@ export function HomeScreen() {
         columnWrapperStyle={columns > 1 ? styles.columns : undefined}
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text style={styles.hello}>Привіт, Євгене!</Text>
-            <Text style={styles.lead}>Що приготуємо сьогодні?</Text>
+            <Text style={[styles.hello, {color: colors.text}]}>
+              Привіт, Євгене!
+            </Text>
+            <Text style={[styles.lead, {color: colors.textMuted}]}>
+              Що приготуємо сьогодні?
+            </Text>
             <SearchField
               value={query}
               onChangeText={setQuery}
@@ -152,12 +165,16 @@ export function HomeScreen() {
               onChange={setCategory}
             />
             {maxCalories ? (
-              <Text style={styles.filterHint}>Фільтр: до {maxCalories} ккал</Text>
+              <Text style={[styles.filterHint, {color: colors.primary}]}>
+                Фільтр: до {maxCalories} ккал
+              </Text>
             ) : null}
             <View style={styles.sectionHead}>
-              <Text style={styles.sectionTitle}>Рекомендовані рецепти</Text>
+              <Text style={[styles.sectionTitle, {color: colors.text}]}>
+                Рекомендовані рецепти
+              </Text>
               <TouchableOpacity onPress={() => navigateToSearchTab(navigation)}>
-                <Text style={styles.link}>Усі →</Text>
+                <Text style={[styles.link, {color: colors.primary}]}>Усі →</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -188,11 +205,9 @@ const styles = StyleSheet.create({
   },
   hello: {
     ...typography.h1,
-    color: colors.text,
   },
   lead: {
     ...typography.body,
-    color: colors.textMuted,
     marginTop: -spacing.md,
   },
   sectionHead: {
@@ -202,15 +217,12 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     ...typography.title,
-    color: colors.text,
   },
   link: {
     ...typography.caption,
-    color: colors.primary,
   },
   filterHint: {
     ...typography.caption,
-    color: colors.primary,
   },
   columns: {
     gap: spacing.md,
@@ -233,11 +245,9 @@ const styles = StyleSheet.create({
   },
   errorTitle: {
     ...typography.title,
-    color: colors.text,
   },
   statusText: {
     ...typography.body,
-    color: colors.textMuted,
     textAlign: 'center',
   },
 });

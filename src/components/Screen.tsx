@@ -1,7 +1,7 @@
-import React, {ReactNode} from 'react';
+import React, {ReactNode, useContext} from 'react';
 import {StyleSheet, View, useWindowDimensions} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {colors} from '../theme/colors';
+import {ThemeContext} from '../context/ThemeContext';
 import {contentMaxWidth} from '../utils/layout';
 
 type Props = {
@@ -13,10 +13,19 @@ type Props = {
 export function Screen({children, safeTop = false}: Props) {
   const insets = useSafeAreaInsets();
   const {width} = useWindowDimensions();
+  const themeContext = useContext(ThemeContext);
+  const backgroundColor = themeContext?.colors.background;
 
   return (
-    <View style={[styles.root, safeTop ? {paddingTop: insets.top} : null]}>
-      <View style={[styles.inner, {maxWidth: contentMaxWidth(width)}]}>{children}</View>
+    <View
+      style={[
+        styles.root,
+        {backgroundColor},
+        safeTop ? {paddingTop: insets.top} : null,
+      ]}>
+      <View style={[styles.inner, {maxWidth: contentMaxWidth(width)}]}>
+        {children}
+      </View>
     </View>
   );
 }
@@ -24,7 +33,6 @@ export function Screen({children, safeTop = false}: Props) {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.background,
     alignItems: 'center',
   },
   inner: {
