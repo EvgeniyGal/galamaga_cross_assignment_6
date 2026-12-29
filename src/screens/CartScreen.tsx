@@ -27,8 +27,7 @@ import {getRecipeById, mapApiRecipe, rememberRecipes} from '../utils/recipes';
 type CartRoute = RouteProp<CartStackParamList, typeof SCREENS.CART>;
 
 const DEFAULT_PORTIONS = 2;
-const DELIVERY_MODE = 'delivery';
-const PICKUP_MODE = 'pickup';
+const DELIVERY_MODE = 'delivery' as const;
 const NO_DELIVERY_FEE = 0;
 const ADD_BUTTON_MIN_WIDTH = 108;
 
@@ -37,9 +36,7 @@ export function CartScreen() {
   const {colors} = useTheme();
   const dispatch = useDispatch();
   const cart = useSelector((state: RootState) => state.cart);
-  const [mode, setMode] = useState<typeof DELIVERY_MODE | typeof PICKUP_MODE>(
-    DELIVERY_MODE,
-  );
+  const [mode, setMode] = useState<'delivery' | 'pickup'>(DELIVERY_MODE);
   const [subtitle, setSubtitle] = useState('Для: рецепт з каталогу · 2 порції');
   const recipeId = route.params?.recipeId;
   const portions = route.params?.portions ?? DEFAULT_PORTIONS;

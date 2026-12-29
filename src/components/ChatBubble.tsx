@@ -17,14 +17,10 @@ export function ChatBubble({author, text, mine = false}: Props) {
     <View
       style={[
         styles.bubble,
+        mine ? styles.mine : styles.theirs,
         mine
-          ? {alignSelf: 'flex-end', backgroundColor: colors.primary}
-          : {
-              alignSelf: 'flex-start',
-              backgroundColor: colors.surface,
-              borderWidth: 1,
-              borderColor: colors.border,
-            },
+          ? {backgroundColor: colors.primary}
+          : {backgroundColor: colors.surface, borderColor: colors.border},
       ]}>
       {author ? (
         <Text style={[styles.author, {color: colors.honey}]}>{author}</Text>
@@ -42,6 +38,13 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     padding: spacing.md,
     gap: spacing.xs,
+  },
+  mine: {
+    alignSelf: 'flex-end',
+  },
+  theirs: {
+    alignSelf: 'flex-start',
+    borderWidth: 1,
   },
   author: {
     ...typography.caption,
