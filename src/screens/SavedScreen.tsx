@@ -8,7 +8,7 @@ import {SavedRecipeRow} from '../components/SavedRecipeRow';
 import {Screen} from '../components/Screen';
 import {ShareSheet} from '../components/ShareSheet';
 import {SCREENS} from '../constants/screens';
-import {colors} from '../theme/colors';
+import {useTheme} from '../context/ThemeContext';
 import {spacing} from '../theme/spacing';
 import {typography} from '../theme/typography';
 import {Recipe} from '../types/models';
@@ -21,10 +21,13 @@ const TABS = [
   {id: 'shared', label: 'Спільні'},
 ];
 
+const SAVED_PREVIEW_COUNT = 3;
+
 type SavedNav = StackNavigationProp<SavedStackParamList, typeof SCREENS.SAVED>;
 
 export function SavedScreen() {
   const navigation = useNavigation<SavedNav>();
+  const {colors} = useTheme();
   const [tab, setTab] = useState('saved');
   const [shareRecipe, setShareRecipe] = useState<Recipe | null>(null);
   const [refreshedAt, setRefreshedAt] = useState('');
@@ -49,7 +52,7 @@ export function SavedScreen() {
         }
         const mapped = result.map(mapApiRecipe);
         rememberRecipes(mapped);
-        setRecipes(mapped.slice(0, 3));
+        setRecipes(mapped.slice(0, SAVED_PREVIEW_COUNT));
       })
       .catch(err => {
         if (isMounted) {
@@ -76,7 +79,9 @@ export function SavedScreen() {
       <Screen>
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.statusText}>Завантаження рецептів...</Text>
+          <Text style={[styles.statusText, {color: colors.textMuted}]}>
+            Завантаження рецептів...
+          </Text>
         </View>
       </Screen>
     );
@@ -86,8 +91,12 @@ export function SavedScreen() {
     return (
       <Screen>
         <View style={styles.center}>
-          <Text style={styles.errorTitle}>Немає з'єднання</Text>
-          <Text style={styles.statusText}>{error}</Text>
+          <Text style={[styles.errorTitle, {color: colors.text}]}>
+            Немає з'єднання
+          </Text>
+          <Text style={[styles.statusText, {color: colors.textMuted}]}>
+            {error}
+          </Text>
         </View>
       </Screen>
     );
@@ -99,7 +108,9 @@ export function SavedScreen() {
         <View style={styles.tabs}>
           <CategoryList items={TABS} activeId={tab} onChange={setTab} />
           {refreshedAt ? (
-            <Text style={styles.meta}>Оновлено о {refreshedAt}</Text>
+            <Text style={[styles.meta, {color: colors.textMuted}]}>
+              Оновлено о {refreshedAt}
+            </Text>
           ) : null}
         </View>
         <FlatList
@@ -133,7 +144,7 @@ export function SavedScreen() {
 const styles = StyleSheet.create({
   root: {flex: 1},
   tabs: {paddingHorizontal: spacing.screen, marginBottom: spacing.sm, paddingTop: spacing.md, gap: spacing.sm},
-  meta: {...typography.caption, color: colors.textMuted},
+  meta: {...typography.caption},
   list: {
     padding: spacing.screen,
     gap: spacing.md,
@@ -147,11 +158,9 @@ const styles = StyleSheet.create({
   },
   errorTitle: {
     ...typography.title,
-    color: colors.text,
   },
   statusText: {
     ...typography.body,
-    color: colors.textMuted,
     textAlign: 'center',
   },
 });

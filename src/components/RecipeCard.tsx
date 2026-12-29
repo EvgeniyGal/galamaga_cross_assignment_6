@@ -7,8 +7,8 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import {useTheme} from '../context/ThemeContext';
 import {Recipe} from '../types/models';
-import {colors} from '../theme/colors';
 import {radii, sizes, spacing} from '../theme/spacing';
 import {typography} from '../theme/typography';
 import {MatchBadge} from './MatchBadge';
@@ -21,6 +21,12 @@ type Props = {
   showMatch?: boolean;
 };
 
+const IMAGE_HEIGHT = 84;
+const IMAGE_HEIGHT_COMPACT = 72;
+const SAVE_HIT_SIZE = 36;
+const SAVE_ICON_SIZE = 20;
+const IMAGE_WIDTH_RATIO = 0.22;
+
 export function RecipeCard({
   recipe,
   onPress,
@@ -29,23 +35,28 @@ export function RecipeCard({
   showMatch = false,
 }: Props) {
   const {width} = useWindowDimensions();
-  const thumb = Math.max(sizes.recipeThumb, Math.round(width * 0.22));
+  const {colors} = useTheme();
+  const thumb = Math.max(sizes.recipeThumb, Math.round(width * IMAGE_WIDTH_RATIO));
 
   return (
     <TouchableOpacity
       activeOpacity={0.9}
       onPress={onPress}
-      style={[styles.card, compact && styles.compact]}>
+      style={[
+        styles.card,
+        compact && styles.compact,
+        {backgroundColor: colors.surface, borderColor: colors.border},
+      ]}>
       <Image
         source={recipe.image}
         style={[styles.image, {width: thumb}, compact ? styles.imageCompact : styles.imageRegular]}
       />
       <View style={styles.body}>
-        <Text style={styles.title} numberOfLines={2}>
+        <Text style={[styles.title, {color: colors.text}]} numberOfLines={2}>
           {recipe.title}
         </Text>
         {showMatch ? <MatchBadge label={recipe.matchLabel} /> : null}
-        <Text style={styles.meta}>
+        <Text style={[styles.meta, {color: colors.textMuted}]}>
           {recipe.minutes} хв · {recipe.calories} ккал
         </Text>
       </View>
@@ -54,7 +65,7 @@ export function RecipeCard({
         style={styles.save}
         accessibilityRole="button"
         accessibilityLabel="Зберегти рецепт">
-        <Text style={styles.saveIcon}>♡</Text>
+        <Text style={[styles.saveIcon, {color: colors.primary}]}>♡</Text>
       </TouchableOpacity>
     </TouchableOpacity>
   );
@@ -62,14 +73,12 @@ export function RecipeCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
     borderRadius: radii.lg,
     padding: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     borderWidth: 1,
-    borderColor: colors.border,
   },
   compact: {
     padding: spacing.sm,
@@ -78,10 +87,10 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
   },
   imageRegular: {
-    height: 84,
+    height: IMAGE_HEIGHT,
   },
   imageCompact: {
-    height: 72,
+    height: IMAGE_HEIGHT_COMPACT,
   },
   body: {
     flex: 1,
@@ -89,20 +98,17 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.bodyMedium,
-    color: colors.text,
   },
   meta: {
     ...typography.caption,
-    color: colors.textMuted,
   },
   save: {
-    width: 36,
-    height: 36,
+    width: SAVE_HIT_SIZE,
+    height: SAVE_HIT_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
   },
   saveIcon: {
-    fontSize: 20,
-    color: colors.primary,
+    fontSize: SAVE_ICON_SIZE,
   },
 });

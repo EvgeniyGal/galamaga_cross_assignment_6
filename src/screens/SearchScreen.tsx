@@ -9,8 +9,8 @@ import {RecipeCard} from '../components/RecipeCard';
 import {Screen} from '../components/Screen';
 import {SearchField} from '../components/SearchField';
 import {SCREENS} from '../constants/screens';
+import {useTheme} from '../context/ThemeContext';
 import {fridgeIngredients, searchFilters} from '../data/mock';
-import {colors} from '../theme/colors';
 import {radii, spacing} from '../theme/spacing';
 import {typography} from '../theme/typography';
 import {Recipe} from '../types/models';
@@ -21,6 +21,7 @@ type SearchNav = StackNavigationProp<SearchStackParamList, typeof SCREENS.SEARCH
 
 export function SearchScreen() {
   const navigation = useNavigation<SearchNav>();
+  const {colors} = useTheme();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('kcal');
   const [recipes, setRecipes] = useState<Recipe[]>([]);
@@ -69,7 +70,9 @@ export function SearchScreen() {
       <Screen>
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.statusText}>Завантаження рецептів...</Text>
+          <Text style={[styles.statusText, {color: colors.textMuted}]}>
+            Завантаження рецептів...
+          </Text>
         </View>
       </Screen>
     );
@@ -79,8 +82,12 @@ export function SearchScreen() {
     return (
       <Screen>
         <View style={styles.center}>
-          <Text style={styles.errorTitle}>Немає з'єднання</Text>
-          <Text style={styles.statusText}>{error}</Text>
+          <Text style={[styles.errorTitle, {color: colors.text}]}>
+            Немає з'єднання
+          </Text>
+          <Text style={[styles.statusText, {color: colors.textMuted}]}>
+            {error}
+          </Text>
         </View>
       </Screen>
     );
@@ -102,8 +109,10 @@ export function SearchScreen() {
                 hint="Наприклад: яйця, авокадо, курка"
               />
               <View style={styles.sectionHead}>
-                <Text style={styles.sectionTitle}>Мої інгредієнти</Text>
-                <Text style={styles.link}>Очистити</Text>
+                <Text style={[styles.sectionTitle, {color: colors.text}]}>
+                  Мої інгредієнти
+                </Text>
+                <Text style={[styles.link, {color: colors.primary}]}>Очистити</Text>
               </View>
               <View style={styles.chips}>
                 {fridgeIngredients.map(item => (
@@ -112,15 +121,15 @@ export function SearchScreen() {
                 <IngredientChip label="+ Додати" add />
               </View>
               <CategoryList items={searchFilters} activeId={filter} onChange={setFilter} />
-              <View style={styles.aiBox}>
-                <Text style={styles.aiTitle}>
+              <View style={[styles.aiBox, {backgroundColor: colors.honeySoft}]}>
+                <Text style={[styles.aiTitle, {color: colors.text}]}>
                   Знайдено {results.length} рецептів з API
                 </Text>
-                <Text style={styles.aiText}>
+                <Text style={[styles.aiText, {color: colors.textMuted}]}>
                   Пошук працює за назвою страви з DummyJSON.
                 </Text>
               </View>
-              <Text style={styles.sectionTitle}>Результати</Text>
+              <Text style={[styles.sectionTitle, {color: colors.text}]}>Результати</Text>
             </View>
           </View>
         }
@@ -149,17 +158,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  sectionTitle: {...typography.title, color: colors.text},
-  link: {...typography.caption, color: colors.primary},
+  sectionTitle: {...typography.title},
+  link: {...typography.caption},
   chips: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
   aiBox: {
-    backgroundColor: colors.honeySoft,
     borderRadius: radii.lg,
     padding: spacing.lg,
     gap: spacing.xs,
   },
-  aiTitle: {...typography.bodyMedium, color: colors.text},
-  aiText: {...typography.caption, color: colors.textMuted},
+  aiTitle: {...typography.bodyMedium},
+  aiText: {...typography.caption},
   cardWrap: {paddingHorizontal: spacing.screen, marginTop: spacing.md},
   center: {
     flex: 1,
@@ -170,11 +178,9 @@ const styles = StyleSheet.create({
   },
   errorTitle: {
     ...typography.title,
-    color: colors.text,
   },
   statusText: {
     ...typography.body,
-    color: colors.textMuted,
     textAlign: 'center',
   },
 });

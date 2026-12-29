@@ -1,6 +1,6 @@
 import React from 'react';
 import {StyleSheet, Text, View} from 'react-native';
-import {colors} from '../theme/colors';
+import {useTheme} from '../context/ThemeContext';
 import {spacing} from '../theme/spacing';
 import {typography} from '../theme/typography';
 import {PrimaryButton} from './PrimaryButton';
@@ -19,10 +19,12 @@ export function ErrorState({
   actionLabel = 'Назад',
   onAction,
 }: Props) {
+  const {colors} = useTheme();
+
   return (
-    <View style={styles.wrap}>
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.message}>{message}</Text>
+    <View style={[styles.wrap, {backgroundColor: colors.background}]}>
+      <Text style={[styles.title, {color: colors.text}]}>{title}</Text>
+      <Text style={[styles.message, {color: colors.textMuted}]}>{message}</Text>
       {onAction ? <PrimaryButton title={actionLabel} onPress={onAction} /> : null}
     </View>
   );
@@ -34,14 +36,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: spacing.screen,
     gap: spacing.md,
-    backgroundColor: colors.background,
   },
   title: {
     ...typography.h2,
-    color: colors.text,
   },
   message: {
     ...typography.body,
-    color: colors.textMuted,
   },
 });

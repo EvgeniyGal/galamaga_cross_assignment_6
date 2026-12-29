@@ -1,6 +1,6 @@
 import React from 'react';
 import {StyleSheet, Text, View} from 'react-native';
-import {colors} from '../theme/colors';
+import {useTheme} from '../context/ThemeContext';
 import {radii, spacing} from '../theme/spacing';
 import {typography} from '../theme/typography';
 import {PrimaryButton} from './PrimaryButton';
@@ -13,11 +13,15 @@ type Props = {
 };
 
 export function AiBanner({title, description, actionLabel, onPress}: Props) {
+  const {colors} = useTheme();
+
   return (
-    <View style={styles.card}>
-      <Text style={styles.kicker}>AI</Text>
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.description}>{description}</Text>
+    <View style={[styles.card, {backgroundColor: colors.honeySoft}]}>
+      <Text style={[styles.kicker, {color: colors.honey}]}>AI</Text>
+      <Text style={[styles.title, {color: colors.text}]}>{title}</Text>
+      <Text style={[styles.description, {color: colors.textMuted}]}>
+        {description}
+      </Text>
       <PrimaryButton
         title={actionLabel}
         variant="honey"
@@ -30,22 +34,18 @@ export function AiBanner({title, description, actionLabel, onPress}: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.honeySoft,
     borderRadius: radii.xl,
     padding: spacing.lg,
     gap: spacing.sm,
   },
   kicker: {
     ...typography.caption,
-    color: colors.honey,
   },
   title: {
     ...typography.title,
-    color: colors.text,
   },
   description: {
     ...typography.caption,
-    color: colors.textMuted,
   },
   button: {
     alignSelf: 'flex-start',

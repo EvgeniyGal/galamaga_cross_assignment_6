@@ -7,14 +7,18 @@ import {
 } from '@react-navigation/drawer';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {colors} from '../theme/colors';
+import {useTheme} from '../context/ThemeContext';
 import {spacing} from '../theme/spacing';
 import {typography} from '../theme/typography';
 import {PrimaryButton} from './PrimaryButton';
 
+const AVATAR_SIZE = 44;
+const AVATAR_ICON_SIZE = 22;
+
 /** Кастомний вміст бокового меню: профіль, пункти навігації та вихід. */
 export function DrawerContent(props: DrawerContentComponentProps) {
   const insets = useSafeAreaInsets();
+  const {colors} = useTheme();
 
   const onLogout = () => {
     Alert.alert('Вихід', 'Вийти з облікового запису СмакAI?', [
@@ -30,13 +34,15 @@ export function DrawerContent(props: DrawerContentComponentProps) {
         styles.content,
         {paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.lg},
       ]}>
-      <View style={styles.header}>
-        <View style={styles.avatar}>
-          <Icon name="person" size={22} color={colors.primary} />
+      <View style={[styles.header, {borderBottomColor: colors.border}]}>
+        <View style={[styles.avatar, {backgroundColor: colors.primarySoft}]}>
+          <Icon name="person" size={AVATAR_ICON_SIZE} color={colors.primary} />
         </View>
         <View>
-          <Text style={styles.name}>Євген Галамага</Text>
-          <Text style={styles.email}>smakai.user@example.com</Text>
+          <Text style={[styles.name, {color: colors.text}]}>Євген Галамага</Text>
+          <Text style={[styles.email, {color: colors.textMuted}]}>
+            smakai.user@example.com
+          </Text>
         </View>
       </View>
       <DrawerItemList {...props} />
@@ -59,23 +65,19 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.lg,
     marginBottom: spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
   },
   avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.primarySoft,
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    borderRadius: AVATAR_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   name: {
     ...typography.bodyMedium,
-    color: colors.text,
   },
   email: {
     ...typography.caption,
-    color: colors.textMuted,
   },
   footer: {
     marginTop: 'auto',

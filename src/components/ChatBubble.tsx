@@ -1,6 +1,6 @@
 import React from 'react';
 import {StyleSheet, Text, View} from 'react-native';
-import {colors} from '../theme/colors';
+import {useTheme} from '../context/ThemeContext';
 import {radii, spacing} from '../theme/spacing';
 import {typography} from '../theme/typography';
 
@@ -11,10 +11,27 @@ type Props = {
 };
 
 export function ChatBubble({author, text, mine = false}: Props) {
+  const {colors} = useTheme();
+
   return (
-    <View style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
-      {author ? <Text style={styles.author}>{author}</Text> : null}
-      <Text style={[styles.text, mine && styles.mineText]}>{text}</Text>
+    <View
+      style={[
+        styles.bubble,
+        mine
+          ? {alignSelf: 'flex-end', backgroundColor: colors.primary}
+          : {
+              alignSelf: 'flex-start',
+              backgroundColor: colors.surface,
+              borderWidth: 1,
+              borderColor: colors.border,
+            },
+      ]}>
+      {author ? (
+        <Text style={[styles.author, {color: colors.honey}]}>{author}</Text>
+      ) : null}
+      <Text style={[styles.text, {color: mine ? colors.white : colors.text}]}>
+        {text}
+      </Text>
     </View>
   );
 }
@@ -26,25 +43,10 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.xs,
   },
-  mine: {
-    alignSelf: 'flex-end',
-    backgroundColor: colors.primary,
-  },
-  theirs: {
-    alignSelf: 'flex-start',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
   author: {
     ...typography.caption,
-    color: colors.honey,
   },
   text: {
     ...typography.body,
-    color: colors.text,
-  },
-  mineText: {
-    color: colors.white,
   },
 });

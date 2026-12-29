@@ -15,8 +15,8 @@ import {MacroRow} from '../components/MacroRow';
 import {PortionStepper} from '../components/PortionStepper';
 import {PrimaryButton} from '../components/PrimaryButton';
 import {Screen} from '../components/Screen';
+import {useTheme} from '../context/ThemeContext';
 import {navigateToCart} from '../navigation/navigate';
-import {colors} from '../theme/colors';
 import {radii, spacing} from '../theme/spacing';
 import {typography} from '../theme/typography';
 import {Recipe} from '../types/models';
@@ -25,14 +25,18 @@ import {mapApiRecipe, rememberRecipes} from '../utils/recipes';
 
 type DetailsRoute = RouteProp<{RecipeDetails: RecipeDetailsParams | undefined}, 'RecipeDetails'>;
 
+const DEFAULT_PORTIONS = 2;
+const STEP_INDEX_SIZE = 24;
+
 export function RecipeDetailsScreen() {
   const navigation = useNavigation();
   const route = useRoute<DetailsRoute>();
+  const {colors} = useTheme();
   const recipeId = route.params?.recipeId;
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [loading, setLoading] = useState(Boolean(recipeId));
   const [error, setError] = useState<string | null>(null);
-  const [portions, setPortions] = useState(route.params?.portions ?? 2);
+  const [portions, setPortions] = useState(route.params?.portions ?? DEFAULT_PORTIONS);
 
   // За recipeId з навігації повторно запитуємо деталі рецепта з API.
   useEffect(() => {
@@ -53,7 +57,7 @@ export function RecipeDetailsScreen() {
         if (isMounted) {
           rememberRecipes([mapped]);
           setRecipe(mapped);
-          setPortions(route.params?.portions ?? mapped.servings ?? 2);
+          setPortions(route.params?.portions ?? mapped.servings ?? DEFAULT_PORTIONS);
         }
       } catch (err) {
         if (isMounted) {
@@ -102,7 +106,9 @@ export function RecipeDetailsScreen() {
       <Screen>
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.statusText}>Завантаження рецепта...</Text>
+          <Text style={[styles.statusText, {color: colors.textMuted}]}>
+            Завантаження рецепта...
+          </Text>
         </View>
       </Screen>
     );
@@ -112,8 +118,10 @@ export function RecipeDetailsScreen() {
     return (
       <Screen>
         <View style={styles.center}>
-          <Text style={styles.errorTitle}>Рецепт не знайдено</Text>
-          <Text style={styles.statusText}>
+          <Text style={[styles.errorTitle, {color: colors.text}]}>
+            Рецепт не знайдено
+          </Text>
+          <Text style={[styles.statusText, {color: colors.textMuted}]}>
             {error ?? `Немає рецепта з ідентифікатором «${recipeId}».`}
           </Text>
           <PrimaryButton title="Назад" onPress={() => navigation.goBack()} />
@@ -124,10 +132,10 @@ export function RecipeDetailsScreen() {
 
   return (
     <Screen>
-      <View style={styles.root}>
+      <View style={[styles.root, {backgroundColor: colors.background}]}>
         <ScrollView contentContainerStyle={styles.content}>
           <Image source={recipe.image} style={styles.hero} />
-          <Text style={styles.title}>{recipe.title}</Text>
+          <Text style={[styles.title, {color: colors.text}]}>{recipe.title}</Text>
           <MacroRow
             minutes={recipe.minutes}
             calories={recipe.calories}
@@ -142,23 +150,25 @@ export function RecipeDetailsScreen() {
             onChange={setPortions}
           />
           <AiHintCard text="Калорійність узята з API DummyJSON і вказана на одну порцію." />
-          <Text style={styles.section}>Інгредієнти</Text>
+          <Text style={[styles.section, {color: colors.text}]}>Інгредієнти</Text>
           {ingredients.map(item => (
-            <Text key={item} style={styles.ingredient}>
+            <Text key={item} style={[styles.ingredient, {color: colors.text}]}>
               • {item}
             </Text>
           ))}
-          <Text style={styles.section}>Приготування</Text>
+          <Text style={[styles.section, {color: colors.text}]}>Приготування</Text>
           {instructions.map((step, index) => (
             <View key={`${index}-${step}`} style={styles.step}>
-              <View style={styles.stepIndex}>
-                <Text style={styles.stepIndexLabel}>{index + 1}</Text>
+              <View style={[styles.stepIndex, {backgroundColor: colors.primarySoft}]}>
+                <Text style={[styles.stepIndexLabel, {color: colors.primary}]}>
+                  {index + 1}
+                </Text>
               </View>
-              <Text style={styles.stepText}>{step}</Text>
+              <Text style={[styles.stepText, {color: colors.text}]}>{step}</Text>
             </View>
           ))}
         </ScrollView>
-        <View style={styles.footer}>
+        <View style={[styles.footer, {backgroundColor: colors.background}]}>
           <PrimaryButton
             title="Оформити список покупок"
             onPress={() => navigateToCart(navigation, {recipeId: recipe.id, portions})}
@@ -175,7 +185,7 @@ export function RecipeDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: {flex: 1, backgroundColor: colors.background},
+  root: {flex: 1},
   content: {
     paddingHorizontal: spacing.screen,
     paddingBottom: spacing.xxl,
@@ -187,24 +197,22 @@ const styles = StyleSheet.create({
     height: 180,
     borderRadius: radii.xl,
   },
-  title: {...typography.h2, color: colors.text},
-  section: {...typography.title, color: colors.text, marginTop: spacing.sm},
-  ingredient: {...typography.body, color: colors.text},
+  title: {...typography.h2},
+  section: {...typography.title, marginTop: spacing.sm},
+  ingredient: {...typography.body},
   step: {flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start'},
   stepIndex: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: colors.primarySoft,
+    width: STEP_INDEX_SIZE,
+    height: STEP_INDEX_SIZE,
+    borderRadius: STEP_INDEX_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepIndexLabel: {...typography.caption, color: colors.primary},
-  stepText: {...typography.body, color: colors.text, flex: 1},
+  stepIndexLabel: {...typography.caption},
+  stepText: {...typography.body, flex: 1},
   footer: {
     padding: spacing.screen,
     gap: spacing.sm,
-    backgroundColor: colors.background,
   },
   center: {
     flex: 1,
@@ -215,11 +223,9 @@ const styles = StyleSheet.create({
   },
   errorTitle: {
     ...typography.title,
-    color: colors.text,
   },
   statusText: {
     ...typography.body,
-    color: colors.textMuted,
     textAlign: 'center',
   },
 });

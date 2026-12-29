@@ -4,9 +4,9 @@ import {useNavigation} from '@react-navigation/native';
 import {CategoryList} from '../components/CategoryList';
 import {PrimaryButton} from '../components/PrimaryButton';
 import {Screen} from '../components/Screen';
+import {useTheme} from '../context/ThemeContext';
 import {homeCategories} from '../data/mock';
 import {navigateToHomeWithFilters} from '../navigation/navigate';
-import {colors} from '../theme/colors';
 import {spacing} from '../theme/spacing';
 import {typography} from '../theme/typography';
 
@@ -16,20 +16,23 @@ const CALORIE_FILTERS = [
   {id: '500', label: 'До 500 ккал'},
 ] as const;
 
+const NO_CALORIE_LIMIT = '0';
+
 export function FiltersScreen() {
   const navigation = useNavigation();
+  const {colors} = useTheme();
   const [category, setCategory] = useState('all');
-  const [calories, setCalories] = useState('0');
+  const [calories, setCalories] = useState(NO_CALORIE_LIMIT);
 
   return (
     <Screen>
       <View style={styles.wrap}>
-        <Text style={styles.lead}>
+        <Text style={[styles.lead, {color: colors.textMuted}]}>
           Оберіть категорію та ліміт калорій — параметри передадуться на головний екран.
         </Text>
-        <Text style={styles.section}>Категорія</Text>
+        <Text style={[styles.section, {color: colors.text}]}>Категорія</Text>
         <CategoryList items={homeCategories} activeId={category} onChange={setCategory} />
-        <Text style={styles.section}>Калорійність</Text>
+        <Text style={[styles.section, {color: colors.text}]}>Калорійність</Text>
         <CategoryList
           items={CALORIE_FILTERS}
           activeId={calories}
@@ -40,7 +43,8 @@ export function FiltersScreen() {
           onPress={() =>
             navigateToHomeWithFilters(navigation, {
               category,
-              maxCalories: calories === '0' ? undefined : Number(calories),
+              maxCalories:
+                calories === NO_CALORIE_LIMIT ? undefined : Number(calories),
             })
           }
         />
@@ -56,10 +60,8 @@ const styles = StyleSheet.create({
   },
   lead: {
     ...typography.body,
-    color: colors.textMuted,
   },
   section: {
     ...typography.title,
-    color: colors.text,
   },
 });

@@ -8,8 +8,8 @@ import {PrimaryButton} from '../components/PrimaryButton';
 import {Screen} from '../components/Screen';
 import {ShoppingItem} from '../components/ShoppingItem';
 import {SCREENS} from '../constants/screens';
+import {useTheme} from '../context/ThemeContext';
 import {deliveryFee, shoppingItems} from '../data/mock';
-import {colors} from '../theme/colors';
 import {spacing} from '../theme/spacing';
 import {typography} from '../theme/typography';
 import {CartStackParamList} from '../types/navigation';
@@ -17,12 +17,15 @@ import {getRecipeById, mapApiRecipe, rememberRecipes} from '../utils/recipes';
 
 type CartRoute = RouteProp<CartStackParamList, typeof SCREENS.CART>;
 
+const DEFAULT_PORTIONS = 2;
+
 export function CartScreen() {
   const route = useRoute<CartRoute>();
+  const {colors} = useTheme();
   const [mode, setMode] = useState<'delivery' | 'pickup'>('delivery');
   const [subtitle, setSubtitle] = useState('Для: рецепт з каталогу · 2 порції');
   const recipeId = route.params?.recipeId;
-  const portions = route.params?.portions ?? 2;
+  const portions = route.params?.portions ?? DEFAULT_PORTIONS;
   const itemsTotal = useMemo(
     () => shoppingItems.reduce((sum, item) => sum + item.price, 0),
     [],
@@ -57,13 +60,15 @@ export function CartScreen() {
   return (
     <Screen>
       <View style={styles.root}>
-        <Text style={styles.subtitle}>{subtitle}</Text>
+        <Text style={[styles.subtitle, {color: colors.textMuted}]}>{subtitle}</Text>
         <ScrollView contentContainerStyle={styles.content}>
-          <Text style={styles.section}>Відсутні продукти · {shoppingItems.length}</Text>
+          <Text style={[styles.section, {color: colors.text}]}>
+            Відсутні продукти · {shoppingItems.length}
+          </Text>
           {shoppingItems.map(item => (
             <ShoppingItem key={item.id} item={item} />
           ))}
-          <Text style={styles.section}>Спосіб отримання</Text>
+          <Text style={[styles.section, {color: colors.text}]}>Спосіб отримання</Text>
           <DeliveryToggle value={mode} onChange={setMode} />
           <PriceSummary
             itemsCount={shoppingItems.length}
@@ -82,7 +87,6 @@ const styles = StyleSheet.create({
   root: {flex: 1},
   subtitle: {
     ...typography.caption,
-    color: colors.textMuted,
     paddingHorizontal: spacing.screen,
     paddingTop: spacing.md,
   },
@@ -92,5 +96,5 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
     gap: spacing.md,
   },
-  section: {...typography.title, color: colors.text},
+  section: {...typography.title},
 });

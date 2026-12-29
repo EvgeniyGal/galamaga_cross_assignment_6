@@ -44,7 +44,7 @@ export const darkColors = {
   shadow: '#000000',
 } as const;
 
-export type ThemeColors = typeof lightColors;
+export type ThemeColors = Record<keyof typeof lightColors, string>;
 
 /** Відповідність назви теми конкретній палітрі. */
 export const themePalettes: Record<ThemeName, ThemeColors> = {

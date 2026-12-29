@@ -2,9 +2,9 @@ import React from 'react';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {SCREENS} from '../constants/screens';
+import {useTheme} from '../context/ThemeContext';
 import {OrderHistoryScreen} from '../screens/OrderHistoryScreen';
 import {SettingsScreen} from '../screens/SettingsScreen';
-import {colors} from '../theme/colors';
 import {ProfileTabParamList} from '../types/navigation';
 
 const Tab = createBottomTabNavigator<ProfileTabParamList>();
@@ -19,6 +19,8 @@ function SettingsTabIcon({color, size}: {color: string; size: number}) {
 
 /** Вкладки профілю: історія замовлень і налаштування. */
 export function ProfileTabNavigator() {
+  const {colors} = useTheme();
+
   return (
     <Tab.Navigator
       screenOptions={{

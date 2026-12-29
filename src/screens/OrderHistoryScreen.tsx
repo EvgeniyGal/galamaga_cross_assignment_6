@@ -5,8 +5,8 @@ import {StackNavigationProp} from '@react-navigation/stack';
 import {fetchRecipes} from '../api';
 import {Screen} from '../components/Screen';
 import {SCREENS} from '../constants/screens';
+import {useTheme} from '../context/ThemeContext';
 import {orderHistory} from '../data/mock';
-import {colors} from '../theme/colors';
 import {radii, spacing} from '../theme/spacing';
 import {typography} from '../theme/typography';
 import {ProfileStackParamList} from '../types/navigation';
@@ -16,6 +16,7 @@ type ProfileNav = StackNavigationProp<ProfileStackParamList>;
 
 export function OrderHistoryScreen() {
   const navigation = useNavigation<ProfileNav>();
+  const {colors} = useTheme();
   const [titlesReady, setTitlesReady] = useState(false);
 
   // Підвантажуємо каталог, щоб в історії показати актуальні назви з API.
@@ -41,17 +42,24 @@ export function OrderHistoryScreen() {
           const recipe = getRecipeById(item.recipeId);
           return (
             <TouchableOpacity
-              style={styles.card}
+              style={[
+                styles.card,
+                {backgroundColor: colors.surface, borderColor: colors.border},
+              ]}
               onPress={() =>
                 navigation
                   .getParent()
                   ?.navigate(SCREENS.RECIPE_DETAILS, {recipeId: item.recipeId})
               }>
               <View style={styles.row}>
-                <Text style={styles.title}>{recipe?.title ?? 'Рецепт'}</Text>
-                <Text style={styles.total}>{item.total} ₴</Text>
+                <Text style={[styles.title, {color: colors.text}]}>
+                  {recipe?.title ?? 'Рецепт'}
+                </Text>
+                <Text style={[styles.total, {color: colors.primary}]}>
+                  {item.total} ₴
+                </Text>
               </View>
-              <Text style={styles.meta}>
+              <Text style={[styles.meta, {color: colors.textMuted}]}>
                 {item.date} · {item.status}
               </Text>
             </TouchableOpacity>
@@ -68,12 +76,10 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   card: {
-    backgroundColor: colors.surface,
     borderRadius: radii.lg,
     padding: spacing.lg,
     gap: spacing.xs,
     borderWidth: 1,
-    borderColor: colors.border,
   },
   row: {
     flexDirection: 'row',
@@ -82,15 +88,12 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.bodyMedium,
-    color: colors.text,
     flex: 1,
   },
   total: {
     ...typography.bodyMedium,
-    color: colors.primary,
   },
   meta: {
     ...typography.caption,
-    color: colors.textMuted,
   },
 });

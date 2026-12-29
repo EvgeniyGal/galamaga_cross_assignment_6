@@ -1,6 +1,7 @@
 import React from 'react';
 import {createStackNavigator} from '@react-navigation/stack';
 import {SCREENS} from '../constants/screens';
+import {useTheme} from '../context/ThemeContext';
 import {AiChefScreen} from '../screens/AiChefScreen';
 import {CartScreen} from '../screens/CartScreen';
 import {HomeScreen} from '../screens/HomeScreen';
@@ -25,7 +26,7 @@ import {
   SavedHeaderTitle,
   SearchHeaderTitle,
 } from './headers';
-import {stackScreenOptions} from './navigationTheme';
+import {createStackScreenOptions} from './navigationTheme';
 import {ProfileTabNavigator} from './ProfileTabNavigator';
 
 const HomeStack = createStackNavigator<HomeStackParamList>();
@@ -37,8 +38,10 @@ const ProfileStack = createStackNavigator<ProfileStackParamList>();
 
 /** Лінійний стек головної: список рецептів → деталі з recipeId. */
 export function HomeStackNavigator() {
+  const {colors} = useTheme();
+
   return (
-    <HomeStack.Navigator screenOptions={stackScreenOptions}>
+    <HomeStack.Navigator screenOptions={createStackScreenOptions(colors)}>
       <HomeStack.Screen
         name={SCREENS.HOME}
         component={HomeScreen}
@@ -57,8 +60,10 @@ export function HomeStackNavigator() {
 }
 
 export function SearchStackNavigator() {
+  const {colors} = useTheme();
+
   return (
-    <SearchStack.Navigator screenOptions={stackScreenOptions}>
+    <SearchStack.Navigator screenOptions={createStackScreenOptions(colors)}>
       <SearchStack.Screen
         name={SCREENS.SEARCH}
         component={SearchScreen}
@@ -77,8 +82,10 @@ export function SearchStackNavigator() {
 }
 
 export function AiStackNavigator() {
+  const {colors} = useTheme();
+
   return (
-    <AiStack.Navigator screenOptions={stackScreenOptions}>
+    <AiStack.Navigator screenOptions={createStackScreenOptions(colors)}>
       <AiStack.Screen
         name={SCREENS.AI}
         component={AiChefScreen}
@@ -97,8 +104,10 @@ export function AiStackNavigator() {
 }
 
 export function SavedStackNavigator() {
+  const {colors} = useTheme();
+
   return (
-    <SavedStack.Navigator screenOptions={stackScreenOptions}>
+    <SavedStack.Navigator screenOptions={createStackScreenOptions(colors)}>
       <SavedStack.Screen
         name={SCREENS.SAVED}
         component={SavedScreen}
@@ -117,8 +126,10 @@ export function SavedStackNavigator() {
 }
 
 export function CartStackNavigator() {
+  const {colors} = useTheme();
+
   return (
-    <CartStack.Navigator screenOptions={stackScreenOptions}>
+    <CartStack.Navigator screenOptions={createStackScreenOptions(colors)}>
       <CartStack.Screen
         name={SCREENS.CART}
         component={CartScreen}
@@ -133,8 +144,10 @@ export function CartStackNavigator() {
 
 /** Стек профілю: вкладки історії/налаштувань і перехід до деталей замовлення. */
 export function ProfileStackNavigator() {
+  const {colors} = useTheme();
+
   return (
-    <ProfileStack.Navigator screenOptions={stackScreenOptions}>
+    <ProfileStack.Navigator screenOptions={createStackScreenOptions(colors)}>
       <ProfileStack.Screen
         name={SCREENS.PROFILE_TABS}
         component={ProfileTabNavigator}

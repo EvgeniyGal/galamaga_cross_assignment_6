@@ -1,6 +1,6 @@
 import React from 'react';
 import {StyleSheet, Text, TextInput, View} from 'react-native';
-import {colors} from '../theme/colors';
+import {useTheme} from '../context/ThemeContext';
 import {radii, sizes, spacing} from '../theme/spacing';
 import {typography} from '../theme/typography';
 
@@ -11,20 +11,30 @@ type Props = {
   hint?: string;
 };
 
+const SEARCH_ICON_SIZE = 18;
+
 export function SearchField({value, placeholder, onChangeText, hint}: Props) {
+  const {colors} = useTheme();
+
   return (
     <View>
-      <View style={styles.field}>
-        <Text style={styles.icon}>⌕</Text>
+      <View
+        style={[
+          styles.field,
+          {backgroundColor: colors.surface, borderColor: colors.border},
+        ]}>
+        <Text style={[styles.icon, {color: colors.textMuted}]}>⌕</Text>
         <TextInput
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
           placeholderTextColor={colors.textMuted}
-          style={styles.input}
+          style={[styles.input, {color: colors.text}]}
         />
       </View>
-      {hint ? <Text style={styles.hint}>{hint}</Text> : null}
+      {hint ? (
+        <Text style={[styles.hint, {color: colors.textMuted}]}>{hint}</Text>
+      ) : null}
     </View>
   );
 }
@@ -33,27 +43,22 @@ const styles = StyleSheet.create({
   field: {
     minHeight: sizes.minTap,
     borderRadius: radii.lg,
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
     paddingHorizontal: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
   },
   icon: {
-    fontSize: 18,
-    color: colors.textMuted,
+    fontSize: SEARCH_ICON_SIZE,
   },
   input: {
     flex: 1,
     ...typography.body,
-    color: colors.text,
     paddingVertical: spacing.sm,
   },
   hint: {
     ...typography.caption,
-    color: colors.textMuted,
     marginTop: spacing.xs,
     marginLeft: spacing.xs,
   },

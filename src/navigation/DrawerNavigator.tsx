@@ -3,10 +3,10 @@ import {createDrawerNavigator} from '@react-navigation/drawer';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {DrawerContent} from '../components/DrawerContent';
 import {SCREENS} from '../constants/screens';
+import {useTheme} from '../context/ThemeContext';
 import {ContactsScreen} from '../screens/ContactsScreen';
 import {FiltersScreen} from '../screens/FiltersScreen';
 import {HelpScreen} from '../screens/HelpScreen';
-import {colors} from '../theme/colors';
 import {DrawerParamList} from '../types/navigation';
 import {
   ContactsHeaderTitle,
@@ -14,7 +14,7 @@ import {
   HeaderLeftMenu,
   HelpHeaderTitle,
 } from './headers';
-import {stackScreenOptions} from './navigationTheme';
+import {createStackScreenOptions} from './navigationTheme';
 import {ProfileStackNavigator} from './StackNavigator';
 import {TabNavigator} from './TabNavigator';
 
@@ -44,27 +44,32 @@ function ContactsDrawerIcon({color, size}: {color: string; size: number}) {
   return <Icon name="mail-outline" size={size} color={color} />;
 }
 
+const DRAWER_WIDTH = 300;
+const SWIPE_EDGE_WIDTH = 64;
+
 /**
  * Кореневе меню застосунку.
  * Свайп з лівого краю відкриває Drawer; додаткові екрани не дублюють вкладки.
  */
 export function DrawerNavigator() {
+  const {colors} = useTheme();
+
   return (
     <Drawer.Navigator
       drawerContent={renderDrawerContent}
       screenOptions={{
-        ...stackScreenOptions,
+        ...createStackScreenOptions(colors),
         headerTintColor: colors.text,
         drawerActiveTintColor: colors.primary,
         drawerInactiveTintColor: colors.textMuted,
         drawerActiveBackgroundColor: colors.primarySoft,
         drawerStyle: {
           backgroundColor: colors.background,
-          width: 300,
+          width: DRAWER_WIDTH,
         },
         overlayColor: colors.overlay,
         swipeEnabled: true,
-        swipeEdgeWidth: 64,
+        swipeEdgeWidth: SWIPE_EDGE_WIDTH,
         drawerType: 'front',
       }}>
       <Drawer.Screen

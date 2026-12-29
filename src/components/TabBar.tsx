@@ -5,7 +5,7 @@ import {getFocusedRouteNameFromRoute} from '@react-navigation/native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {SCREENS} from '../constants/screens';
-import {colors} from '../theme/colors';
+import {useTheme} from '../context/ThemeContext';
 import {sizes} from '../theme/spacing';
 import {typography} from '../theme/typography';
 
@@ -17,9 +17,12 @@ const TAB_META: Record<string, {label: string; icon: string; iconActive: string}
   [SCREENS.CART_STACK]: {label: 'Кошик', icon: 'cart-outline', iconActive: 'cart'},
 };
 
+const TAB_ICON_SIZE = 20;
+
 /** Кастомний tab bar у стилі макета; ховається на екрані деталей рецепта. */
 export function TabBar({state, descriptors, navigation}: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const {colors} = useTheme();
   const focusedRoute = state.routes[state.index];
   const nestedName = getFocusedRouteNameFromRoute(focusedRoute);
 
@@ -28,7 +31,16 @@ export function TabBar({state, descriptors, navigation}: BottomTabBarProps) {
   }
 
   return (
-    <View style={[styles.bar, {paddingBottom: insets.bottom, height: sizes.tabBar + insets.bottom}]}>
+    <View
+      style={[
+        styles.bar,
+        {
+          paddingBottom: insets.bottom,
+          height: sizes.tabBar + insets.bottom,
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+        },
+      ]}>
       {state.routes.map((route, index) => {
         const meta = TAB_META[route.name];
         const isActive = state.index === index;
@@ -56,10 +68,16 @@ export function TabBar({state, descriptors, navigation}: BottomTabBarProps) {
             accessibilityLabel={options.tabBarAccessibilityLabel ?? meta?.label}>
             <Icon
               name={isActive ? meta.iconActive : meta.icon}
-              size={20}
+              size={TAB_ICON_SIZE}
               color={isActive ? colors.primary : colors.tabInactive}
             />
-            <Text style={[styles.label, isActive && styles.active]}>{meta.label}</Text>
+            <Text
+              style={[
+                styles.label,
+                {color: isActive ? colors.primary : colors.tabInactive},
+              ]}>
+              {meta.label}
+            </Text>
           </TouchableOpacity>
         );
       })}
@@ -70,9 +88,7 @@ export function TabBar({state, descriptors, navigation}: BottomTabBarProps) {
 const styles = StyleSheet.create({
   bar: {
     height: sizes.tabBar,
-    backgroundColor: colors.surface,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
     flexDirection: 'row',
   },
   item: {
@@ -84,9 +100,5 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.tab,
-    color: colors.tabInactive,
-  },
-  active: {
-    color: colors.primary,
   },
 });

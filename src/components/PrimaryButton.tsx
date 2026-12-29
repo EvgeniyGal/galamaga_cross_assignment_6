@@ -7,7 +7,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import {colors} from '../theme/colors';
+import {useTheme} from '../context/ThemeContext';
 import {radii, sizes, spacing} from '../theme/spacing';
 import {typography} from '../theme/typography';
 
@@ -19,6 +19,12 @@ type Props = {
   style?: ViewStyle;
 };
 
+const SHADOW_OPACITY = 0.12;
+const SHADOW_RADIUS = 10;
+const SHADOW_OFFSET_Y = 4;
+const ANDROID_ELEVATION = 3;
+const ACTIVE_OPACITY = 0.85;
+
 export function PrimaryButton({
   title,
   onPress,
@@ -26,6 +32,7 @@ export function PrimaryButton({
   variant = 'primary',
   style,
 }: Props) {
+  const {colors} = useTheme();
   const palette = {
     primary: {bg: colors.primary, fg: colors.white},
     secondary: {bg: colors.surface, fg: colors.primary},
@@ -35,12 +42,15 @@ export function PrimaryButton({
   return (
     <TouchableOpacity
       accessibilityRole="button"
-      activeOpacity={0.85}
+      activeOpacity={ACTIVE_OPACITY}
       onPress={onPress}
       style={[
         styles.button,
-        {backgroundColor: palette.bg},
-        variant === 'secondary' && styles.secondary,
+        {backgroundColor: palette.bg, shadowColor: colors.shadow},
+        variant === 'secondary' && [
+          styles.secondary,
+          {borderColor: colors.primary},
+        ],
         style,
       ]}>
       <View style={styles.content}>
@@ -59,17 +69,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     ...Platform.select({
       ios: {
-        shadowColor: colors.shadow,
-        shadowOpacity: 0.12,
-        shadowRadius: 10,
-        shadowOffset: {width: 0, height: 4},
+        shadowOpacity: SHADOW_OPACITY,
+        shadowRadius: SHADOW_RADIUS,
+        shadowOffset: {width: 0, height: SHADOW_OFFSET_Y},
       },
-      android: {elevation: 3},
+      android: {elevation: ANDROID_ELEVATION},
     }),
   },
   secondary: {
     borderWidth: 1,
-    borderColor: colors.primary,
     elevation: 0,
     shadowOpacity: 0,
   },

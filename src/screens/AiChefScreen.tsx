@@ -9,7 +9,7 @@ import {PrimaryButton} from '../components/PrimaryButton';
 import {Screen} from '../components/Screen';
 import {SearchField} from '../components/SearchField';
 import {SCREENS} from '../constants/screens';
-import {colors} from '../theme/colors';
+import {useTheme} from '../context/ThemeContext';
 import {radii, spacing} from '../theme/spacing';
 import {typography} from '../theme/typography';
 import {Recipe} from '../types/models';
@@ -17,11 +17,13 @@ import {AiStackParamList} from '../types/navigation';
 import {mapApiRecipe, rememberRecipes} from '../utils/recipes';
 
 const SUGGESTS = ['Вечеря до 450 ккал', 'Замінити молоко', 'Що з курки і рису?'];
+const DEFAULT_PORTIONS = 2;
 
 type AiNav = StackNavigationProp<AiStackParamList, typeof SCREENS.AI>;
 
 export function AiChefScreen() {
   const navigation = useNavigation<AiNav>();
+  const {colors} = useTheme();
   const [query, setQuery] = useState('');
   const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [loading, setLoading] = useState(true);
@@ -67,7 +69,9 @@ export function AiChefScreen() {
       <Screen>
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.statusText}>Завантаження рецептів...</Text>
+          <Text style={[styles.statusText, {color: colors.textMuted}]}>
+            Завантаження рецептів...
+          </Text>
         </View>
       </Screen>
     );
@@ -77,8 +81,10 @@ export function AiChefScreen() {
     return (
       <Screen>
         <View style={styles.center}>
-          <Text style={styles.errorTitle}>Немає з'єднання</Text>
-          <Text style={styles.statusText}>
+          <Text style={[styles.errorTitle, {color: colors.text}]}>
+            Немає з'єднання
+          </Text>
+          <Text style={[styles.statusText, {color: colors.textMuted}]}>
             {error ?? 'Не вдалося підібрати рецепт.'}
           </Text>
         </View>
@@ -103,24 +109,44 @@ export function AiChefScreen() {
             author="AI-Шеф"
             text={`Пропоную ${recipe.title} — страва з каталогу DummyJSON, її можна відкрити й переглянути інгредієнти.`}
           />
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>{recipe.title}</Text>
-            <Text style={styles.cardMeta}>
+          <View
+            style={[
+              styles.card,
+              {backgroundColor: colors.surface, borderColor: colors.border},
+            ]}>
+            <Text style={[styles.cardTitle, {color: colors.text}]}>
+              {recipe.title}
+            </Text>
+            <Text style={[styles.cardMeta, {color: colors.textMuted}]}>
               {recipe.minutes} хв · {recipe.calories} ккал/порц
             </Text>
-            <Text style={styles.match}>{recipe.matchLabel}</Text>
+            <Text style={[styles.match, {color: colors.success}]}>
+              {recipe.matchLabel}
+            </Text>
             <View style={styles.stats}>
               <View style={styles.stat}>
-                <Text style={styles.statValue}>{recipe.servings ?? 2}</Text>
-                <Text style={styles.statLabel}>Порцій</Text>
+                <Text style={[styles.statValue, {color: colors.text}]}>
+                  {recipe.servings ?? DEFAULT_PORTIONS}
+                </Text>
+                <Text style={[styles.statLabel, {color: colors.textMuted}]}>
+                  Порцій
+                </Text>
               </View>
               <View style={styles.stat}>
-                <Text style={styles.statValue}>{recipe.calories}</Text>
-                <Text style={styles.statLabel}>Ккал/порц</Text>
+                <Text style={[styles.statValue, {color: colors.text}]}>
+                  {recipe.calories}
+                </Text>
+                <Text style={[styles.statLabel, {color: colors.textMuted}]}>
+                  Ккал/порц
+                </Text>
               </View>
               <View style={styles.stat}>
-                <Text style={styles.statValue}>{recipe.minutes}</Text>
-                <Text style={styles.statLabel}>Хвилин</Text>
+                <Text style={[styles.statValue, {color: colors.text}]}>
+                  {recipe.minutes}
+                </Text>
+                <Text style={[styles.statLabel, {color: colors.textMuted}]}>
+                  Хвилин
+                </Text>
               </View>
             </View>
             <View style={styles.actions}>
@@ -129,7 +155,7 @@ export function AiChefScreen() {
                 onPress={() =>
                   navigation.navigate(SCREENS.RECIPE_DETAILS, {
                     recipeId: recipe.id,
-                    portions: recipe.servings ?? 2,
+                    portions: recipe.servings ?? DEFAULT_PORTIONS,
                   })
                 }
                 style={styles.flex}
@@ -155,20 +181,18 @@ const styles = StyleSheet.create({
   content: {paddingHorizontal: spacing.screen, gap: spacing.md, paddingBottom: spacing.lg, paddingTop: spacing.md},
   suggests: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
   card: {
-    backgroundColor: colors.surface,
     borderRadius: radii.lg,
     padding: spacing.lg,
     gap: spacing.sm,
     borderWidth: 1,
-    borderColor: colors.border,
   },
-  cardTitle: {...typography.bodyMedium, color: colors.text},
-  cardMeta: {...typography.caption, color: colors.textMuted},
-  match: {...typography.caption, color: colors.success},
+  cardTitle: {...typography.bodyMedium},
+  cardMeta: {...typography.caption},
+  match: {...typography.caption},
   stats: {flexDirection: 'row', justifyContent: 'space-between'},
   stat: {alignItems: 'center', flex: 1},
-  statValue: {...typography.bodyMedium, color: colors.text},
-  statLabel: {...typography.caption, color: colors.textMuted},
+  statValue: {...typography.bodyMedium},
+  statLabel: {...typography.caption},
   actions: {flexDirection: 'row', gap: spacing.sm},
   flex: {flex: 1},
   footer: {padding: spacing.screen},
@@ -181,11 +205,9 @@ const styles = StyleSheet.create({
   },
   errorTitle: {
     ...typography.title,
-    color: colors.text,
   },
   statusText: {
     ...typography.body,
-    color: colors.textMuted,
     textAlign: 'center',
   },
 });
