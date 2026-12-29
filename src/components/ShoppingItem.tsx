@@ -1,16 +1,28 @@
 import React from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {useTheme} from '../context/ThemeContext';
-import {ShoppingItemData} from '../types/models';
-import {radii, spacing} from '../theme/spacing';
+import {radii, sizes, spacing} from '../theme/spacing';
 import {typography} from '../theme/typography';
+import {CartItem} from '../types/models';
 
 type Props = {
-  item: ShoppingItemData;
+  item: CartItem;
+  onIncrease: (id: string) => void;
+  onDecrease: (id: string) => void;
+  onRemove: (id: string) => void;
 };
 
-export function ShoppingItem({item}: Props) {
+const STEP_LABEL_SIZE = 18;
+const REMOVE_HIT_PADDING = spacing.sm;
+
+/**
+ * Рядок кошика.
+ * ID товару приходить через пропси, щоб батьківський екран
+ * міг відправити Redux-дії видалення та зміни кількості.
+ */
+export function ShoppingItem({item, onIncrease, onDecrease, onRemove}: Props) {
   const {colors} = useTheme();
+  const lineTotal = item.price * item.quantity;
 
   return (
     <View
@@ -20,9 +32,41 @@ export function ShoppingItem({item}: Props) {
       ]}>
       <View style={styles.info}>
         <Text style={[styles.name, {color: colors.text}]}>{item.name}</Text>
-        <Text style={[styles.amount, {color: colors.textMuted}]}>{item.amount}</Text>
+        <Text style={[styles.amount, {color: colors.textMuted}]}>
+          {item.amount} · {item.price} ₴
+        </Text>
+        <View style={styles.stepper}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`Зменшити кількість ${item.name}`}
+            style={[styles.stepBtn, {backgroundColor: colors.chip}]}
+            onPress={() => onDecrease(item.id)}>
+            <Text style={[styles.stepLabel, {color: colors.text}]}>−</Text>
+          </TouchableOpacity>
+          <Text style={[styles.quantity, {color: colors.text}]}>
+            {item.quantity}
+          </Text>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`Збільшити кількість ${item.name}`}
+            style={[styles.stepBtn, {backgroundColor: colors.chip}]}
+            onPress={() => onIncrease(item.id)}>
+            <Text style={[styles.stepLabel, {color: colors.text}]}>+</Text>
+          </TouchableOpacity>
+        </View>
       </View>
-      <Text style={[styles.price, {color: colors.text}]}>{item.price} ₴</Text>
+      <View style={styles.side}>
+        <Text style={[styles.price, {color: colors.text}]}>{lineTotal} ₴</Text>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={`Видалити ${item.name}`}
+          onPress={() => onRemove(item.id)}
+          style={styles.remove}>
+          <Text style={[styles.removeLabel, {color: colors.primary}]}>
+            Видалити
+          </Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -35,9 +79,41 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderWidth: 1,
+    gap: spacing.md,
   },
-  info: {gap: spacing.xs},
+  info: {flex: 1, gap: spacing.xs},
   name: {...typography.bodyMedium},
   amount: {...typography.caption},
+  stepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  stepBtn: {
+    width: sizes.minTap,
+    height: sizes.minTap,
+    borderRadius: radii.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepLabel: {
+    fontSize: STEP_LABEL_SIZE,
+  },
+  quantity: {
+    ...typography.bodyMedium,
+    minWidth: spacing.lg,
+    textAlign: 'center',
+  },
+  side: {
+    alignItems: 'flex-end',
+    gap: spacing.xs,
+  },
   price: {...typography.bodyMedium},
+  remove: {
+    paddingVertical: REMOVE_HIT_PADDING,
+  },
+  removeLabel: {
+    ...typography.caption,
+  },
 });
