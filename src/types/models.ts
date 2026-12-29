@@ -22,3 +22,8 @@ export type ShoppingItemData = {
   amount: string;
   price: number;
 };
+
+/** Позиція кошика: продукт плюс кількість, якою керує Redux. */
+export type CartItem = ShoppingItemData & {
+  quantity: number;
+};

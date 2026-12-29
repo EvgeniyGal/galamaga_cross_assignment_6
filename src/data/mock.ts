@@ -24,6 +24,14 @@ export const shoppingItems: ShoppingItemData[] = [
   {id: 'yogurt', name: 'Грецький йогурт', amount: '150 г', price: 54},
 ];
 
+/** Каталог, з якого можна додати продукт у кошик на екрані покупок. */
+export const groceryCatalog: ShoppingItemData[] = [
+  {id: 'eggs', name: 'Яйця', amount: '10 шт', price: 72},
+  {id: 'milk', name: 'Молоко', amount: '1 л', price: 48},
+  {id: 'chicken', name: 'Куряче філе', amount: '500 г', price: 189},
+  {id: 'rice', name: 'Рис', amount: '400 г', price: 42},
+];
+
 export const deliveryFee = 49;
 
 export const orderHistory = [
